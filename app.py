@@ -45,7 +45,7 @@ st.markdown(
             border-color: rgba(14, 165, 233, 0.35) !important;
         }
 
-        /* Tags do multiselect em azul/verde (substitui o vermelho) */
+        /* Tags do multiselect em azul/verde */
         span[data-baseweb="tag"] {
             background: linear-gradient(135deg, #0284c7, #059669) !important;
             color: #ffffff !important;
@@ -53,7 +53,7 @@ st.markdown(
             font-weight: 500;
         }
 
-        /* Radio / checkbox em verde-água */
+        /* Radio em verde-água */
         div[role="radiogroup"] label > div:first-child {
             border-color: #10b981 !important;
         }
@@ -112,7 +112,6 @@ def fmt_brl(valor: float) -> str:
     return f"R$ {valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-# Estado inicial da simulação
 if "sim_params" not in st.session_state:
     st.session_state.sim_params = {
         "saldo_inicial": 1000.0,
@@ -211,7 +210,6 @@ registros = []
 
 for mes in range(1, meses + 1):
     saldo_anterior = saldo
-    # Juros que renderam neste mês sobre o patrimônio anterior
     juros_mes = saldo_anterior * taxa_mensal
     saldo = saldo_anterior + juros_mes + float(params["aporte_mensal"])
     total_aportado += float(params["aporte_mensal"])
@@ -230,7 +228,6 @@ for mes in range(1, meses + 1):
 
 df_mensal = pd.DataFrame(registros)
 
-# Agrega por ano somando os juros que renderam em cada ano
 df_anual = (
     df_mensal.groupby("Ano", as_index=False)
     .agg(
@@ -385,11 +382,17 @@ st.subheader("Tabela detalhada (valores exatos)")
 if params["granularidade"] == "Mensal":
     tabela_exibicao = df_mensal.copy()
     cols_moeda = ["Juros do mês", "Total aportado", "Juros acumulados", "Patrimônio total"]
+    colunas_finais = ["Mês", "Ano"] + cols_moeda
 else:
     tabela_exibicao = df_anual.copy()
     cols_moeda = ["Juros no ano", "Total aportado", "Juros acumulados", "Patrimônio total"]
+    colunas_finais = ["Ano"] + cols_moeda
 
 for col in cols_moeda:
     tabela_exibicao[col] = tabela_exibicao[col].apply(fmt_brl)
 
-st.dataframe(tabela_exibicao[list(tabela_exibicao.columns[:2]) + cols_moeda], use_container_width=True, hide_index=True)
+colunas_finais = list(dict.fromkeys(colunas_finais))
+tabela_exibicao = tabela_exibicao.loc[:, colunas_finais]
+tabela_exibicao.columns = [f"{c} " if idx != colunas_finais.index(c) else c for idx, c in enumerate(tabela_exibicao.columns)]
+
+st.dataframe(tabela_exibicao, use_container_width=True, hide_index=True)
