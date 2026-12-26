@@ -4,7 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 st.set_page_config(
-    page_title="Calculadora de Investimentos"
+    page_title="Calculadora de Investimentos",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -126,7 +126,7 @@ if "sim_params" not in st.session_state:
 st.markdown(
     """
     <div class="hero-banner">
-        <h2 style="margin:0; font-weight:700;">Dashboard de Investimentos</h2>
+        <h2 style="margin:0; font-weight:700;">Calculadora de Investimentos</h2>
         <p style="margin:0.25rem 0 0; color:#cbd5e1; font-size:0.95rem;">
             Simulação interativa com juros compostos, valores exatos em reais e visualização em azul e verde.
         </p>
